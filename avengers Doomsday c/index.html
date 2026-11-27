@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Avengers Doomsday Countdown</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: url("doomsday.jpg") center / cover no-repeat fixed;
+            font-family: Arial, sans-serif;
+            position: relative;
+            isolation: isolate;
+        }
+
+        /* Second background image */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: url("new.jpg") center / cover no-repeat;
+            opacity: 0;
+            z-index: -1;
+            animation: photo 15s infinite alternate ease-in-out;
+        }
+
+        @keyframes photo {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .main {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #time {
+            font-size: clamp(25px, 5vw, 40px);
+            text-align: center;
+            color: #325827;
+            width: 100%;
+            overflow-wrap: break-word;
+            font-weight: 900;
+            font-family: system-ui, sans-serif;
+        }
+
+        #countdown {  
+            font-size: clamp(15px, 3vw, 28px);
+
+            margin-top: 15px;
+            color: #dbe9d8;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                background-attachment: scroll;
+                background-position: center;
+            }
+
+            .main {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="main">
+
+        <div id="time">
+            <h2>AVENGERS: DOOMSDAY</h2>
+            <p id="countdown"></p>
+        </div>
+
+    </div>
+
+    <script>
+        // Countdown target: 17 December 2026
+        const targetDate = new Date(2026, 11, 17, 0, 0, 0).getTime();
+
+        // Real hammer sound
+        const hammerSound = new Audio("clocksound.mp3");
+        hammerSound.preload = "auto";
+        hammerSound.volume = 1;
+
+        let soundEnabled = false;
+
+        // Play hammer sound
+        function playTick() {
+            if (!soundEnabled) return;
+
+            hammerSound.currentTime = 0;
+
+            hammerSound.play().catch(error => {
+                console.log("Audio playback failed:", error);
+            });
+        }
+
+        // Countdown function
+        function countdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance <= 0) {
+                document.getElementById("countdown").innerHTML =
+                    "THE DAY HAS ARRIVED!";
+
+                clearInterval(timer);
+                return;
+            }
+
+            const days = Math.floor(
+                distance / (1000 * 60 * 60 * 24)
+            );
+
+            const hours = Math.floor(
+                (distance / (1000 * 60 * 60)) % 24
+            );
+
+            const minutes = Math.floor(
+                (distance / (1000 * 60)) % 60
+            );
+
+            const seconds = Math.floor(
+                (distance / 1000) % 60
+            );
+
+            document.getElementById("countdown").innerHTML =
+                `${days} Days : ${hours} Hours : ${minutes} Minutes : ${seconds} Seconds`;
+
+            playTick();
+        }
+
+        // Enable sound after first user interaction
+        document.body.addEventListener("click", function enableSound() {
+            soundEnabled = true;
+
+            document.body.removeEventListener("click", enableSound);
+
+            playTick();
+        }, { once: true });
+
+        // Start countdown
+        countdown();
+
+        const timer = setInterval(countdown, 1000);
+    </script>
+
+
+</body>
+
+</html>
